@@ -1,0 +1,10 @@
+query GetRunFeed($input: RunFeedInput!) {
+    runFeed(input: $input) {
+        nodes {
+            ...RunFields
+        }
+        pageInfo {
+            ...PageInfoFields
+        }
+    }
+}

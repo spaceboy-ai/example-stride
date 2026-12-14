@@ -1,0 +1,85 @@
+# Runs domain (Stride): GPS runs, and the friends whose runs appear in the feed.
+
+"One GPS fix on a run's route."
+type RoutePoint {
+    latitude: Float!
+    longitude: Float!
+    "Seconds since the run started."
+    secondsFromStart: Float!
+}
+
+"One completed kilometre."
+type RunSplit {
+    kilometre: Int!
+    seconds: Float!
+}
+
+type Run {
+    id: Id!
+    title: String!
+    startedAt: Instant!
+    durationSeconds: Int!
+    distanceMeters: Float!
+    "Average pace in seconds per kilometre; null for a run under 10 metres."
+    paceSecondsPerKm: Float
+    route: [RoutePoint!]!
+    splits: [RunSplit!]!
+    "The runner's display name (never their email address)."
+    runnerName: String!
+    "True when the signed-in caller recorded this run."
+    isMine: Boolean!
+    createdTime: Instant!
+}
+
+type RunConnection {
+    nodes: [Run]!
+    pageInfo: PageInfo!
+}
+
+input RunFeedInput {
+    connection: ConnectionInput!
+}
+
+input RoutePointInput {
+    latitude: Float!
+    longitude: Float!
+    secondsFromStart: Float!
+}
+
+input RunSplitInput {
+    kilometre: Int!
+    seconds: Float!
+}
+
+input CreateRunInput {
+    idempotencyKey: String!
+    fields: CreateRunFields!
+}
+
+input CreateRunFields {
+    title: String
+    startedAt: Instant!
+    durationSeconds: Int!
+    distanceMeters: Float!
+    route: [RoutePointInput!]!
+    splits: [RunSplitInput!]!
+}
+
+input DeleteRunInput {
+    objectId: Id!
+}
+
+input FollowRunnerInput {
+    email: String!
+}
+
+input UnfollowRunnerInput {
+    userId: Id!
+}
+
+"Someone the caller follows. They are a friend once they follow back."
+type RunnerFollowing {
+    userId: Id!
+    name: String!
+    isFriend: Boolean!
+}

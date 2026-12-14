@@ -1,0 +1,5 @@
+mutation CreateRun($input: CreateRunInput!) {
+    createRun(input: $input) {
+        ...RunFields
+    }
+}

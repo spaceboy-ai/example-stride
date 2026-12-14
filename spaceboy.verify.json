@@ -1,0 +1,104 @@
+{
+    "schema": "spaceboy.verify.v1",
+    "personas": {
+        "member": {
+            "displayName": "Test Member",
+            "roles": []
+        },
+        "teammate": {
+            "displayName": "Test Teammate",
+            "roles": ["teammate-of:member"]
+        }
+    },
+    "steps": [
+        {
+            "name": "site home page answers",
+            "http": {
+                "base": "site",
+                "path": "/"
+            },
+            "expect": {
+                "status": 200
+            }
+        },
+        {
+            "name": "the API refuses anonymous callers",
+            "graphql": {
+                "query": "query { currentUser { id } }"
+            },
+            "expect": {
+                "errorCode": "UNAUTHENTICATED"
+            }
+        },
+        {
+            "name": "a signed-in member sees their own user",
+            "as": "member",
+            "graphql": {
+                "query": "query { currentUser { id email } }"
+            },
+            "expect": {
+                "json": {
+                    "data.currentUser.id": {
+                        "exists": true
+                    }
+                }
+            }
+        },
+        {
+            "name": "a list query: inline input; sort: [] lists newest first",
+            "as": "member",
+            "graphql": {
+                "query": "query { projects(input: { connection: { pagination: { first: 5 }, sort: [] } }) { nodes { id } } }"
+            },
+            "expect": {
+                "json": {
+                    "data.projects.nodes": {
+                        "exists": true
+                    }
+                }
+            }
+        },
+        {
+            "name": "a teammate (roles: teammate-of:member, run after member) shares the member's account",
+            "as": "teammate",
+            "graphql": {
+                "query": "query { accountMembers { id accountRole } }"
+            },
+            "expect": {
+                "json": {
+                    "data.accountMembers": {
+                        "exists": true
+                    }
+                }
+            }
+        },
+        {
+            "name": "a runner saves a run",
+            "as": "member",
+            "graphql": {
+                "query": "mutation { createRun(input: { idempotencyKey: \"verify-run-1\", fields: { title: \"Verify loop\", startedAt: \"2026-12-11T12:00:00Z\", durationSeconds: 300, distanceMeters: 1000, route: [{ latitude: 32.08, longitude: -81.09, secondsFromStart: 0 }, { latitude: 32.089, longitude: -81.09, secondsFromStart: 300 }], splits: [{ kilometre: 1, seconds: 300 }] } }) { id isMine paceSecondsPerKm } }"
+            },
+            "expect": {
+                "json": {
+                    "data.createRun.id": {
+                        "exists": true
+                    }
+                }
+            }
+        },
+        {
+            "name": "the runner's feed lists their runs",
+            "as": "member",
+            "graphql": {
+                "query": "query { runFeed(input: { connection: { pagination: { first: 5 }, sort: [{ fieldName: \"startedAt\", direction: desc }] } }) { nodes { id title runnerName splits { kilometre seconds } } } }"
+            },
+            "expect": {
+                "json": {
+                    "data.runFeed.nodes": {
+                        "exists": true
+                    }
+                }
+            }
+        }
+    ]
+}

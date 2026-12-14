@@ -1,0 +1,19 @@
+fragment RunFields on Run {
+    id
+    title
+    startedAt
+    durationSeconds
+    distanceMeters
+    paceSecondsPerKm
+    runnerName
+    isMine
+    route {
+        latitude
+        longitude
+        secondsFromStart
+    }
+    splits {
+        kilometre
+        seconds
+    }
+}
